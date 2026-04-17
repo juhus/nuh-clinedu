@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClinEdu — Unified Clinical Education Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+/* ===== DESIGN TOKENS — Soft UI Evolution ===== */
+:root {
+  --primary: #4F46E5;
+  --primary-light: #6366F1;
+  --primary-lighter: #EEF2FF;
+  --primary-dark: #3730A3;
+  --accent: #7C3AED;
+  --accent-light: #A78BFA;
+  --accent-bg: #F5F3FF;
+  --success: #10B981;
+  --success-light: #D1FAE5;
+  --warning: #F59E0B;
+  --warning-light: #FEF3C7;
+  --danger: #EF4444;
+  --danger-light: #FEE2E2;
+  --bg: #F8FAFC;
+  --card: #FFFFFF;
+  --border: #E2E8F0;
+  --text: #0F172A;
+  --text-secondary: #64748B;
+  --text-muted: #94A3B8;
+  --sidebar-bg: #1E1B4B;
+  --sidebar-text: #C7D2FE;
+  --sidebar-active: #818CF8;
+  --ring: #4F46E5;
+  --radius: 12px;
+  --shadow-sm: 0 1px 3px rgba(79,70,229,0.04), 0 1px 2px rgba(0,0,0,0.03);
+  --shadow: 0 2px 8px rgba(79,70,229,0.06), 0 1px 3px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 16px rgba(79,70,229,0.08), 0 2px 6px rgba(0,0,0,0.04);
+  --shadow-lg: 0 8px 30px rgba(79,70,229,0.12), 0 4px 10px rgba(0,0,0,0.04);
+  --transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  --font-heading: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+h1, h2, h3, h4, .card-title, .stat-value, .topbar-title, .modal-title, .sidebar-logo {
+  font-family: var(--font-heading);
+}
+a { color: var(--primary); text-decoration: none; }
+button { cursor: pointer; font-family: inherit; }
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+
+/* ===== LAYOUT ===== */
+.app { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 260px; background: var(--sidebar-bg); color: var(--sidebar-text);
+  display: flex; flex-direction: column; position: fixed; top: 0; left: 0;
+  height: 100vh; z-index: 40; transition: transform var(--transition);
+}
+.main { margin-left: 260px; flex: 1; min-height: 100vh; display: flex; flex-direction: column; }
+.topbar {
+  background: var(--card); border-bottom: 1px solid var(--border);
+  padding: 0 24px; height: 64px; display: flex; align-items: center;
+  justify-content: space-between; position: sticky; top: 0; z-index: 30;
+  box-shadow: var(--shadow-sm);
+  background-image: linear-gradient(90deg, rgba(79,70,229,0.03) 0%, rgba(124,58,237,0.02) 50%, transparent 100%);
+}
+.content { padding: 24px; flex: 1; max-width: 1400px; width: 100%; }
+
+/* ===== SIDEBAR ===== */
+.sidebar-header { padding: 20px 20px 16px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.sidebar-logo { font-size: 20px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 10px; }
+.sidebar-logo svg { width: 28px; height: 28px; }
+.sidebar-subtitle { font-size: 11px; color: var(--text-muted); margin-top: 2px; letter-spacing: 0.5px; text-transform: uppercase; }
+.sidebar-nav { padding: 12px 10px; flex: 1; overflow-y: auto; }
+.nav-section { margin-bottom: 8px; }
+.nav-section-label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; padding: 8px 12px 4px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  border-radius: 6px; color: var(--sidebar-text); font-size: 14px; font-weight: 500;
+  transition: all var(--transition); cursor: pointer; position: relative;
+  min-height: 44px;
+}
+.nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+.nav-item.active { background: rgba(129,140,248,0.15); color: #fff; }
+.nav-item.active::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; background: linear-gradient(180deg, var(--primary), var(--accent)); border-radius: 0 2px 2px 0; }
+.nav-item svg { width: 20px; height: 20px; flex-shrink: 0; }
+.nav-badge { margin-left: auto; background: var(--danger); color: #fff; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 10px; min-width: 20px; text-align: center; }
+
+/* ===== ROLE SWITCHER ===== */
+.role-switcher {
+  padding: 12px; border-top: 1px solid rgba(255,255,255,0.08);
+  background: rgba(0,0,0,0.2);
+}
+.role-switcher-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; padding: 0 4px; }
+.role-btn {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px;
+  border: 1px solid transparent; border-radius: 6px; background: none; color: var(--sidebar-text);
+  font-size: 13px; text-align: left; transition: all var(--transition); min-height: 44px;
+}
+.role-btn:hover { background: rgba(255,255,255,0.06); }
+.role-btn.active { background: rgba(129,140,248,0.15); border-color: rgba(129,140,248,0.3); color: #fff; }
+.role-avatar {
+  width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; font-weight: 600; font-size: 13px; color: #fff; flex-shrink: 0;
+}
+.role-info { flex: 1; min-width: 0; }
+.role-name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.role-title { font-size: 11px; color: var(--text-muted); }
+
+/* ===== TOPBAR ===== */
+.topbar-left { display: flex; align-items: center; gap: 16px; }
+.topbar-title { font-size: 18px; font-weight: 600; }
+.topbar-breadcrumb { font-size: 13px; color: var(--text-secondary); }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.topbar-btn {
+  width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--card); display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition); position: relative; color: var(--text-secondary);
+}
+.topbar-btn:hover { background: var(--primary-lighter); border-color: var(--primary-light); color: var(--primary); }
+.topbar-btn svg { width: 20px; height: 20px; }
+.topbar-btn .badge {
+  position: absolute; top: -4px; right: -4px; background: var(--danger); color: #fff;
+  font-size: 10px; font-weight: 600; width: 18px; height: 18px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; border: 2px solid var(--card);
+}
+.topbar-user { display: flex; align-items: center; gap: 10px; padding: 4px 12px 4px 4px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); }
+.topbar-user-avatar { width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; color: #fff; }
+.topbar-user-info { line-height: 1.3; }
+.topbar-user-name { font-size: 13px; font-weight: 600; }
+.topbar-user-role { font-size: 11px; color: var(--text-secondary); }
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow); overflow: hidden; transition: box-shadow var(--transition);
+}
+.card:hover { box-shadow: var(--shadow-md); }
+.card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.card-title { font-size: 15px; font-weight: 600; }
+.card-body { padding: 20px; }
+
+/* ===== STAT CARDS ===== */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.stat-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 20px; box-shadow: var(--shadow); transition: all var(--transition);
+}
+.stat-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+.stat-label { font-size: 13px; color: var(--text-secondary); font-weight: 500; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.stat-label svg { width: 16px; height: 16px; }
+.stat-value { font-size: 28px; font-weight: 700; color: var(--text); line-height: 1.2; }
+.stat-change { font-size: 12px; font-weight: 600; margin-top: 6px; display: flex; align-items: center; gap: 4px; }
+.stat-change.up { color: var(--success); }
+.stat-change.down { color: var(--danger); }
+.stat-change svg { width: 14px; height: 14px; }
+
+/* ===== CHARTS ===== */
+.charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.chart-container { position: relative; height: 280px; }
+
+/* ===== TABLES ===== */
+.table-toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+.search-input {
+  flex: 1; min-width: 200px; padding: 10px 12px 10px 36px; border: 1px solid var(--border);
+  border-radius: 6px; font-size: 14px; background: var(--card); transition: all var(--transition);
+}
+.search-input:focus { border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(79,70,229,0.1); outline: none; }
+.search-wrap { position: relative; flex: 1; min-width: 200px; }
+.search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--text-muted); pointer-events: none; }
+.filter-btn {
+  padding: 10px 16px; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--card); font-size: 13px; font-weight: 500; color: var(--text-secondary);
+  display: flex; align-items: center; gap: 6px; transition: all var(--transition); min-height: 44px;
+}
+.filter-btn:hover { border-color: var(--primary-light); color: var(--primary); }
+.filter-btn svg { width: 16px; height: 16px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+thead th {
+  text-align: left; padding: 10px 12px; font-weight: 600; font-size: 12px;
+  text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-secondary);
+  background: var(--bg); border-bottom: 1px solid var(--border);
+}
+tbody td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tbody tr { transition: background var(--transition); }
+tbody tr:hover { background: rgba(79,70,229,0.03); }
+
+/* ===== STATUS BADGES ===== */
+.badge-status {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px;
+  border-radius: 12px; font-size: 12px; font-weight: 500;
+}
+.badge-active { background: var(--success-light); color: var(--success); }
+.badge-pending { background: var(--warning-light); color: var(--warning); }
+.badge-completed { background: var(--primary-lighter); color: var(--primary); }
+.badge-flagged { background: var(--danger-light); color: var(--danger); }
+.badge-onboarding { background: var(--accent-bg); color: var(--accent); }
+
+/* ===== BUTTONS ===== */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px;
+  border-radius: 6px; font-size: 14px; font-weight: 500; border: none;
+  transition: all var(--transition); min-height: 44px;
+}
+.btn svg { width: 18px; height: 18px; }
+.btn-primary { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; box-shadow: 0 2px 8px rgba(79,70,229,0.25); }
+.btn-primary:hover { box-shadow: 0 4px 16px rgba(79,70,229,0.35); transform: translateY(-1px); }
+.btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover { background: var(--bg); border-color: var(--primary-light); }
+.btn-success { background: var(--success); color: #fff; }
+.btn-success:hover { background: #047857; }
+.btn-sm { padding: 6px 12px; font-size: 13px; min-height: 36px; }
+
+/* ===== FORMS ===== */
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.form-input, .form-select, .form-textarea {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px;
+  font-size: 14px; font-family: inherit; background: var(--card); transition: all var(--transition);
+  min-height: 44px;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(79,70,229,0.1); outline: none; }
+.form-textarea { min-height: 80px; resize: vertical; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-helper { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+/* ===== TABS ===== */
+.tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-bottom: 20px; }
+.tab {
+  padding: 10px 20px; font-size: 14px; font-weight: 500; color: var(--text-secondary);
+  border: none; background: none; border-bottom: 2px solid transparent;
+  margin-bottom: -2px; transition: all var(--transition); cursor: pointer; min-height: 44px;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+/* ===== NOTIFICATION PANEL ===== */
+.notification-list { list-style: none; }
+.notification-item {
+  display: flex; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border);
+  transition: background var(--transition); cursor: pointer;
+}
+.notification-item:hover { background: rgba(79,70,229,0.03); }
+.notification-item.unread { background: rgba(59,130,246,0.04); }
+.notification-icon {
+  width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center;
+  justify-content: center; flex-shrink: 0;
+}
+.notification-icon svg { width: 18px; height: 18px; }
+.notification-icon.info { background: var(--primary-lighter); color: var(--primary); }
+.notification-icon.warning { background: var(--warning-light); color: #B45309; }
+.notification-icon.success { background: var(--success-light); color: var(--success); }
+.notification-icon.danger { background: var(--danger-light); color: var(--danger); }
+.notification-content { flex: 1; min-width: 0; }
+.notification-title { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+.notification-desc { font-size: 13px; color: var(--text-secondary); }
+.notification-time { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+/* ===== SURVEY TEMPLATE EDITOR ===== */
+.question-card {
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 16px;
+  margin-bottom: 12px; background: var(--card); transition: all var(--transition);
+}
+.question-card:hover { border-color: var(--primary-light); }
+.question-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.question-number { font-size: 12px; font-weight: 600; color: var(--primary); background: var(--primary-lighter); padding: 2px 8px; border-radius: 4px; }
+.question-actions { display: flex; gap: 6px; }
+.question-action-btn {
+  width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--card); display: flex; align-items: center; justify-content: center;
+  color: var(--text-muted); transition: all var(--transition);
+}
+.question-action-btn:hover { color: var(--primary); border-color: var(--primary-light); }
+.question-action-btn svg { width: 14px; height: 14px; }
+.rating-scale { display: flex; gap: 6px; margin-top: 8px; }
+.rating-dot {
+  width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center; font-size: 13px;
+  font-weight: 600; color: var(--text-secondary); transition: all var(--transition); cursor: pointer;
+}
+.rating-dot:hover, .rating-dot.filled { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100;
+  display: none; align-items: center; justify-content: center; padding: 24px;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: var(--card); border-radius: 16px; box-shadow: var(--shadow-lg);
+  width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+}
+.modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-title { font-size: 17px; font-weight: 600; }
+.modal-close {
+  width: 36px; height: 36px; border-radius: 6px; border: none; background: none;
+  display: flex; align-items: center; justify-content: center; color: var(--text-muted);
+  transition: all var(--transition);
+}
+.modal-close:hover { background: var(--bg); color: var(--text); }
+.modal-close svg { width: 20px; height: 20px; }
+.modal-body { padding: 24px; }
+.modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+
+/* ===== REPORT ===== */
+.report-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.report-option {
+  border: 2px solid var(--border); border-radius: var(--radius); padding: 16px;
+  cursor: pointer; transition: all var(--transition); text-align: center;
+}
+.report-option:hover { border-color: var(--primary-light); background: rgba(59,130,246,0.02); }
+.report-option.selected { border-color: var(--primary); background: var(--primary-lighter); }
+.report-option svg { width: 32px; height: 32px; color: var(--primary); margin-bottom: 8px; }
+.report-option-title { font-size: 14px; font-weight: 600; }
+.report-option-desc { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed; bottom: 24px; right: 24px; background: var(--sidebar-bg); color: #fff;
+  padding: 14px 20px; border-radius: var(--radius); font-size: 14px; font-weight: 500;
+  box-shadow: var(--shadow-lg); z-index: 200; display: flex; align-items: center; gap: 10px;
+  transform: translateY(100px); opacity: 0; transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast svg { width: 20px; height: 20px; color: var(--success); flex-shrink: 0; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) { .charts-grid { grid-template-columns: 1fr; } }
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .content { padding: 16px; }
+}
+
+/* ===== PAGE VISIBILITY ===== */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ===== PROGRESS BAR ===== */
+.progress-bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 4px; transition: width 600ms ease; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <svg viewBox="0 0 28 28" fill="none"><defs><linearGradient id="logo-grad" x1="0" y1="0" x2="28" y2="28"><stop offset="0%" stop-color="#4F46E5"/><stop offset="100%" stop-color="#7C3AED"/></linearGradient></defs><rect width="28" height="28" rx="8" fill="url(#logo-grad)"/><path d="M8 14h12M14 8v12" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>
+        ClinEdu
+      </div>
+      <div class="sidebar-subtitle">NUH Clinical Education</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-label">Overview</div>
+        <div class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')" role="button" tabindex="0" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Dashboard
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">Management</div>
+        <div class="nav-item" data-page="students" onclick="navigate('students')" role="button" tabindex="0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Students &amp; Postings
+        </div>
+        <div class="nav-item" data-page="teaching-hours" onclick="navigate('teaching-hours')" role="button" tabindex="0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Teaching Hours
+          <span class="nav-badge" id="hours-badge">3</span>
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">Feedback</div>
+        <div class="nav-item" data-page="surveys" onclick="navigate('surveys')" role="button" tabindex="0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Survey Templates
+        </div>
+        <div class="nav-item" data-page="feedback" onclick="navigate('feedback')" role="button" tabindex="0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Feedback Analytics
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">Reports</div>
+        <div class="nav-item" data-page="reports" onclick="navigate('reports')" role="button" tabindex="0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+          Reports
+        </div>
+        <div class="nav-item" data-page="notifications" onclick="navigate('notifications')" role="button" tabindex="0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          Notifications
+          <span class="nav-badge">5</span>
+        </div>
+      </div>
+    </nav>
+    <!-- ROLE SWITCHER -->
+    <div class="role-switcher">
+      <div class="role-switcher-label">Switch Role</div>
+      <button class="role-btn active" onclick="switchRole('admin')" data-role="admin" aria-label="Switch to Sarah - Programme Admin">
+        <div class="role-avatar" style="background: linear-gradient(135deg, #4F46E5, #7C3AED);">S</div>
+        <div class="role-info"><div class="role-name">Sarah Tan</div><div class="role-title">Programme Admin</div></div>
+      </button>
+      <button class="role-btn" onclick="switchRole('tutor')" data-role="tutor" aria-label="Switch to Dr Aisha - Tutor">
+        <div class="role-avatar" style="background: linear-gradient(135deg, #0891B2, #06B6D4);">A</div>
+        <div class="role-info"><div class="role-name">Dr Aisha Rahman</div><div class="role-title">Medical Tutor</div></div>
+      </button>
+      <button class="role-btn" onclick="switchRole('head')" data-role="head" aria-label="Switch to Bryan - Department Head">
+        <div class="role-avatar" style="background: linear-gradient(135deg, #059669, #10B981);">B</div>
+        <div class="role-info"><div class="role-name">Bryan Lim</div><div class="role-title">Head, Medical Affairs</div></div>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div>
+          <div class="topbar-title" id="page-title">Dashboard</div>
+          <div class="topbar-breadcrumb" id="page-breadcrumb">AY 2025/2026 Sem 2 — Allied Health</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-btn" onclick="navigate('notifications')" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="badge">5</span>
+        </button>
+        <div class="topbar-user" id="topbar-user">
+          <div class="topbar-user-avatar" style="background: linear-gradient(135deg, #4F46E5, #7C3AED);">S</div>
+          <div class="topbar-user-info">
+            <div class="topbar-user-name">Sarah Tan</div>
+            <div class="topbar-user-role">Programme Admin</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="stats-grid" id="stats-grid"></div>
+        <div class="charts-grid">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Teaching Hours by Month</span></div>
+            <div class="card-body"><div class="chart-container"><canvas id="chart-hours"></canvas></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Feedback Completion Rate</span></div>
+            <div class="card-body"><div class="chart-container"><canvas id="chart-feedback"></canvas></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Recent Activity</span></div>
+          <div class="card-body" style="padding:0;"><table><thead><tr><th>Action</th><th>User</th><th>Details</th><th>Time</th></tr></thead><tbody id="activity-table"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- STUDENTS -->
+      <div class="page" id="page-students">
+        <div class="table-toolbar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" class="search-input" placeholder="Search students by name, ID, or department..." aria-label="Search students" id="student-search">
+          </div>
+          <button class="filter-btn" aria-label="Filter">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            Filter
+          </button>
+          <button class="btn btn-secondary" id="btn-batch-upload">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Batch Upload
+          </button>
+          <button class="btn btn-primary" id="btn-add-student">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Student
+          </button>
+        </div>
+        <div class="card"><div class="card-body" style="padding:0;overflow-x:auto;">
+          <table><thead><tr><th>Student</th><th>ID</th><th>Discipline</th><th>Department</th><th>Tutor</th><th>Status</th><th>Actions</th></tr></thead><tbody id="students-table"></tbody></table>
+        </div></div>
+      </div>
+
+      <!-- TEACHING HOURS -->
+      <div class="page" id="page-teaching-hours">
+        <div class="tabs" id="hours-tabs">
+          <button class="tab active" data-tab="log">Log Hours</button>
+          <button class="tab" data-tab="pending">Pending Approval <span style="color:var(--warning);font-size:12px;margin-left:4px;">3</span></button>
+          <button class="tab" data-tab="history">History</button>
+        </div>
+        <div id="hours-log" class="hours-panel">
+          <div class="card"><div class="card-header"><span class="card-title">Log Teaching Hours</span></div><div class="card-body">
+            <div class="form-row">
+              <div class="form-group"><label class="form-label" for="session-type">Session Type <span style="color:var(--danger);">*</span></label><select class="form-select" id="session-type"><option value="">Select type...</option><option>Scheduled Teaching</option><option>Ad Hoc Session</option><option>Consultation</option><option>Clinical Supervision</option></select></div>
+              <div class="form-group"><label class="form-label" for="session-date">Date <span style="color:var(--danger);">*</span></label><input type="date" class="form-input" id="session-date" value="2026-03-25"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label" for="session-hours">Duration (hours) <span style="color:var(--danger);">*</span></label><input type="number" class="form-input" id="session-hours" min="0.5" max="12" step="0.5" placeholder="e.g. 2.0"></div>
+              <div class="form-group"><label class="form-label" for="session-posting">Posting</label><select class="form-select" id="session-posting"><option>Orthopaedics — Year 3 Rotation</option><option>General Medicine — Year 4 Rotation</option><option>Paediatrics — Year 3 Rotation</option></select></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tag Students</label>
+              <div id="student-tags" style="display:flex;flex-wrap:wrap;gap:8px;padding:8px;border:1px solid var(--border);border-radius:6px;min-height:44px;"></div>
+            </div>
+            <div class="form-group"><label class="form-label" for="session-notes">Notes</label><textarea class="form-textarea" id="session-notes" placeholder="Optional notes about the session..."></textarea></div>
+            <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;">
+              <button class="btn btn-secondary">Save Draft</button>
+              <button class="btn btn-primary" id="btn-submit-hours">Submit for Approval</button>
+            </div>
+          </div></div>
+        </div>
+        <div id="hours-pending" class="hours-panel" style="display:none;">
+          <div class="card"><div class="card-body" style="padding:0;overflow-x:auto;">
+            <table><thead><tr><th>Tutor</th><th>Date</th><th>Type</th><th>Hours</th><th>Students</th><th>Status</th><th>Actions</th></tr></thead><tbody id="pending-hours-table"></tbody></table>
+          </div></div>
+        </div>
+        <div id="hours-history" class="hours-panel" style="display:none;">
+          <div class="card"><div class="card-body" style="padding:0;overflow-x:auto;">
+            <table><thead><tr><th>Date</th><th>Type</th><th>Hours</th><th>Students</th><th>Status</th><th>Approved By</th></tr></thead><tbody id="history-hours-table"></tbody></table>
+          </div></div>
+        </div>
+      </div>
+
+      <!-- SURVEYS -->
+      <div class="page" id="page-surveys">
+        <div class="table-toolbar">
+          <div style="flex:1;"><h3 style="font-size:15px;font-weight:600;">Survey Templates</h3><p style="font-size:13px;color:var(--text-secondary);margin-top:2px;">Configure feedback surveys by discipline and posting type</p></div>
+          <button class="btn btn-primary" id="btn-new-template">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            New Template
+          </button>
+        </div>
+        <div id="survey-templates"></div>
+      </div>
+
+      <!-- FEEDBACK -->
+      <div class="page" id="page-feedback">
+        <div class="stats-grid" id="feedback-stats"></div>
+        <div class="charts-grid">
+          <div class="card"><div class="card-header"><span class="card-title">Score Distribution</span></div><div class="card-body"><div class="chart-container"><canvas id="chart-scores"></canvas></div></div></div>
+          <div class="card"><div class="card-header"><span class="card-title">Feedback by Department</span></div><div class="card-body"><div class="chart-container"><canvas id="chart-dept-feedback"></canvas></div></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Recent Feedback</span></div>
+          <div class="card-body" style="padding:0;overflow-x:auto;">
+            <table><thead><tr><th>Student</th><th>Tutor</th><th>Department</th><th>Score</th><th>Sentiment</th><th>Date</th></tr></thead><tbody id="feedback-table"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div class="page" id="page-reports">
+        <div style="margin-bottom:24px;"><h3 style="font-size:15px;font-weight:600;margin-bottom:4px;">Generate Reports</h3><p style="font-size:13px;color:var(--text-secondary);">Select a report type, configure filters, and export as CSV or PDF</p></div>
+        <div class="report-options" id="report-options"></div>
+        <div class="card" id="report-config" style="display:none;">
+          <div class="card-header"><span class="card-title" id="report-config-title">Configure Report</span></div>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Discipline</label><select class="form-select"><option>All Disciplines</option><option>Medicine</option><option>Allied Health</option><option>Nursing</option><option>Training</option></select></div>
+              <div class="form-group"><label class="form-label">Department</label><select class="form-select"><option>All Departments</option><option>Orthopaedics</option><option>General Medicine</option><option>Paediatrics</option><option>Physiotherapy</option><option>Occupational Therapy</option></select></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Date Range</label><div style="display:flex;gap:8px;align-items:center;"><input type="date" class="form-input" value="2026-01-01"><span style="color:var(--text-muted);">to</span><input type="date" class="form-input" value="2026-03-25"></div></div>
+              <div class="form-group"><label class="form-label">Format</label><select class="form-select"><option>PDF</option><option>CSV</option><option>Excel</option></select></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;">
+              <button class="btn btn-secondary">Preview</button>
+              <button class="btn btn-primary" id="btn-generate-report">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Generate &amp; Download
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTIFICATIONS -->
+      <div class="page" id="page-notifications">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Notifications</span><button class="btn btn-sm btn-secondary" id="btn-mark-read">Mark All Read</button></div>
+          <div class="card-body" style="padding:0;"><ul class="notification-list" id="notification-list"></ul></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="add-student-modal">
+  <div class="modal" role="dialog" aria-labelledby="modal-add-student-title">
+    <div class="modal-header"><h2 class="modal-title" id="modal-add-student-title">Add New Student</h2><button class="modal-close" data-close="add-student-modal" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="modal-body">
+      <div class="form-row"><div class="form-group"><label class="form-label">Full Name <span style="color:var(--danger);">*</span></label><input class="form-input" placeholder="e.g. Lim Wei Jie"></div><div class="form-group"><label class="form-label">Student ID <span style="color:var(--danger);">*</span></label><input class="form-input" placeholder="e.g. A0234567B"></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Discipline <span style="color:var(--danger);">*</span></label><select class="form-select"><option>Medicine</option><option>Allied Health</option><option>Nursing</option><option>Training</option></select></div><div class="form-group"><label class="form-label">Institution <span style="color:var(--danger);">*</span></label><select class="form-select"><option>NUS</option><option>SIT</option><option>Singapore Polytechnic</option><option>PSB Academy</option></select></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Department</label><select class="form-select"><option>Orthopaedics</option><option>General Medicine</option><option>Paediatrics</option><option>Physiotherapy</option><option>Occupational Therapy</option></select></div><div class="form-group"><label class="form-label">Assigned Tutor</label><select class="form-select"><option>Dr Aisha Rahman</option><option>Dr James Koh</option><option>Dr Chen Wei Lin</option><option>Prof Lee Siew Hua</option></select></div></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" data-close="add-student-modal">Cancel</button><button class="btn btn-primary" data-close="add-student-modal" data-toast="Student added successfully">Add Student</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="add-survey-modal">
+  <div class="modal" role="dialog" aria-labelledby="modal-add-survey-title" style="max-width:640px;">
+    <div class="modal-header"><h2 class="modal-title" id="modal-add-survey-title">New Survey Template</h2><button class="modal-close" data-close="add-survey-modal" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="modal-body">
+      <div class="form-row"><div class="form-group"><label class="form-label">Template Name <span style="color:var(--danger);">*</span></label><input class="form-input" placeholder="e.g. Allied Health End-of-Posting"></div><div class="form-group"><label class="form-label">Discipline <span style="color:var(--danger);">*</span></label><select class="form-select"><option>Allied Health</option><option>Medicine</option><option>Nursing</option></select></div></div>
+      <div class="form-group"><label class="form-label">Posting Type</label><select class="form-select"><option>End of Posting</option><option>Midpoint</option><option>Ad Hoc</option></select></div>
+      <div style="margin-top:16px;margin-bottom:12px;"><label class="form-label">Questions</label><p class="form-helper">Scoring matrix: 1-5 scale. Low scores (&lt;3) trigger compulsory text field.</p></div>
+      <div class="question-card">
+        <div class="question-header"><span class="question-number">Q1</span></div>
+        <input class="form-input" value="How would you rate the tutor's teaching effectiveness?" style="margin-bottom:8px;" aria-label="Question 1 text">
+        <div class="rating-scale"><div class="rating-dot">1</div><div class="rating-dot">2</div><div class="rating-dot">3</div><div class="rating-dot filled">4</div><div class="rating-dot">5</div></div>
+      </div>
+      <div class="question-card">
+        <div class="question-header"><span class="question-number">Q2</span></div>
+        <input class="form-input" value="Was the tutor approachable and supportive?" style="margin-bottom:8px;" aria-label="Question 2 text">
+        <div class="rating-scale"><div class="rating-dot">1</div><div class="rating-dot">2</div><div class="rating-dot">3</div><div class="rating-dot">4</div><div class="rating-dot filled">5</div></div>
+      </div>
+      <button class="btn btn-secondary btn-sm" style="margin-top:8px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Question
+      </button>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" data-close="add-survey-modal">Cancel</button><button class="btn btn-primary" data-close="add-survey-modal" data-toast="Survey template created">Save Template</button></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+  <span id="toast-message"></span>
+</div>
+
+<script>
+/* All data and rendering uses safe DOM methods (textContent / createElement)
+   to avoid innerHTML-based XSS. Helper function builds elements declaratively. */
+
+function el(tag, attrs, children) {
+  var e = document.createElement(tag);
+  if (attrs) Object.keys(attrs).forEach(function(k) {
+    if (k === 'text') e.textContent = attrs[k];
+    else if (k === 'html') e.innerHTML = attrs[k]; // only for trusted SVG icons
+    else if (k.indexOf('on') === 0) e.addEventListener(k.slice(2), attrs[k]);
+    else if (k === 'style' && typeof attrs[k] === 'object') Object.assign(e.style, attrs[k]);
+    else if (k === 'className') e.className = attrs[k];
+    else e.setAttribute(k, attrs[k]);
+  });
+  if (children) children.forEach(function(c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+  return e;
+}
+
+// ===== MOCK DATA =====
+var MOCK = {
+  students: [
+    { name: 'Lim Wei Jie', id: 'A0234567B', discipline: 'Medicine', dept: 'Orthopaedics', tutor: 'Dr Aisha Rahman', status: 'active', institution: 'NUS' },
+    { name: 'Tan Mei Ling', id: 'A0234891C', discipline: 'Medicine', dept: 'General Medicine', tutor: 'Dr James Koh', status: 'active', institution: 'NUS' },
+    { name: 'Nur Aisyah', id: 'S1023456D', discipline: 'Allied Health', dept: 'Physiotherapy', tutor: 'Dr Chen Wei Lin', status: 'onboarding', institution: 'SIT' },
+    { name: 'Raj Kumar', id: 'S1023789E', discipline: 'Allied Health', dept: 'Occupational Therapy', tutor: 'Dr Chen Wei Lin', status: 'active', institution: 'SIT' },
+    { name: 'Sarah Wong', id: 'P2034567F', discipline: 'Nursing', dept: 'Paediatrics', tutor: 'Prof Lee Siew Hua', status: 'completed', institution: 'Singapore Poly' },
+    { name: 'Ahmad Faisal', id: 'A0235678G', discipline: 'Medicine', dept: 'Paediatrics', tutor: 'Dr Aisha Rahman', status: 'active', institution: 'NUS' },
+    { name: 'Chloe Teo', id: 'P2035678H', discipline: 'Nursing', dept: 'General Medicine', tutor: 'Prof Lee Siew Hua', status: 'pending', institution: 'Singapore Poly' },
+    { name: 'David Ng', id: 'S1024567J', discipline: 'Allied Health', dept: 'Physiotherapy', tutor: 'Dr Chen Wei Lin', status: 'active', institution: 'SIT' },
+    { name: 'Emily Loh', id: 'B3045678K', discipline: 'Training', dept: 'General Medicine', tutor: 'Dr James Koh', status: 'active', institution: 'PSB Academy' },
+    { name: 'Farah Bte Ali', id: 'A0236789L', discipline: 'Medicine', dept: 'Orthopaedics', tutor: 'Dr Aisha Rahman', status: 'active', institution: 'NUS' },
+  ],
+  pendingHours: [
+    { tutor: 'Dr Aisha Rahman', date: '2026-03-24', type: 'Scheduled Teaching', hours: 3, students: 'Lim Wei Jie, Farah Bte Ali', status: 'pending' },
+    { tutor: 'Dr James Koh', date: '2026-03-23', type: 'Ad Hoc Session', hours: 1.5, students: 'Tan Mei Ling', status: 'flagged' },
+    { tutor: 'Dr Chen Wei Lin', date: '2026-03-22', type: 'Clinical Supervision', hours: 4, students: 'Raj Kumar, Nur Aisyah, David Ng', status: 'pending' },
+  ],
+  historyHours: [
+    { date: '2026-03-20', type: 'Scheduled Teaching', hours: 2, students: 'Lim Wei Jie, Ahmad Faisal', status: 'approved', approvedBy: 'Sarah Tan' },
+    { date: '2026-03-18', type: 'Consultation', hours: 1, students: 'Farah Bte Ali', status: 'approved', approvedBy: 'Sarah Tan' },
+    { date: '2026-03-15', type: 'Scheduled Teaching', hours: 3, students: 'Lim Wei Jie, Tan Mei Ling, Ahmad Faisal', status: 'approved', approvedBy: 'Bryan Lim' },
+    { date: '2026-03-13', type: 'Ad Hoc Session', hours: 1.5, students: 'Lim Wei Jie', status: 'rejected', approvedBy: 'Sarah Tan' },
+    { date: '2026-03-10', type: 'Scheduled Teaching', hours: 2, students: 'Ahmad Faisal, Farah Bte Ali', status: 'approved', approvedBy: 'Sarah Tan' },
+  ],
+  surveyTemplates: [
+    { name: 'Medicine End-of-Posting Survey', discipline: 'Medicine', type: 'End of Posting', questions: 8, responses: 145, completion: 78 },
+    { name: 'Allied Health Midpoint Check-in', discipline: 'Allied Health', type: 'Midpoint', questions: 5, responses: 62, completion: 85 },
+    { name: 'Nursing Clinical Feedback', discipline: 'Nursing', type: 'End of Posting', questions: 10, responses: 89, completion: 71 },
+    { name: 'Training Programme Evaluation', discipline: 'Training', type: 'End of Posting', questions: 6, responses: 34, completion: 91 },
+  ],
+  feedbackEntries: [
+    { student: 'Lim Wei Jie', tutor: 'Dr Aisha Rahman', dept: 'Orthopaedics', score: 4.5, sentiment: 'positive', date: '2026-03-24' },
+    { student: 'Tan Mei Ling', tutor: 'Dr James Koh', dept: 'General Medicine', score: 3.8, sentiment: 'positive', date: '2026-03-23' },
+    { student: 'Nur Aisyah', tutor: 'Dr Chen Wei Lin', dept: 'Physiotherapy', score: 2.1, sentiment: 'negative', date: '2026-03-22' },
+    { student: 'Raj Kumar', tutor: 'Dr Chen Wei Lin', dept: 'Occupational Therapy', score: 4.2, sentiment: 'positive', date: '2026-03-21' },
+    { student: 'Ahmad Faisal', tutor: 'Dr Aisha Rahman', dept: 'Paediatrics', score: 4.8, sentiment: 'positive', date: '2026-03-20' },
+    { student: 'Sarah Wong', tutor: 'Prof Lee Siew Hua', dept: 'Paediatrics', score: 1.8, sentiment: 'negative', date: '2026-03-19' },
+    { student: 'Emily Loh', tutor: 'Dr James Koh', dept: 'General Medicine', score: 3.5, sentiment: 'neutral', date: '2026-03-18' },
+  ],
+  notifications: [
+    { title: 'Teaching hours flagged', desc: 'Dr James Koh logged 1.5hrs on 23 Mar \u2014 no scheduled session found.', time: '10 min ago', type: 'warning', unread: true },
+    { title: 'Feedback overdue', desc: '12 students have not completed their end-of-posting survey.', time: '1 hour ago', type: 'danger', unread: true },
+    { title: 'New student batch uploaded', desc: '45 Allied Health students from SIT imported for AY25/26 Sem 2.', time: '2 hours ago', type: 'success', unread: true },
+    { title: 'Teaching hours approved', desc: 'Bryan Lim approved 14 teaching hour entries for March 2026.', time: '3 hours ago', type: 'info', unread: true },
+    { title: 'Survey template updated', desc: 'Medicine End-of-Posting Survey updated \u2014 2 new questions added.', time: '1 day ago', type: 'info', unread: true },
+    { title: 'Report generated', desc: 'Faculty Appraisal Report for Q1 2026 ready for download.', time: '1 day ago', type: 'success', unread: false },
+    { title: 'Student posting completed', desc: 'Sarah Wong completed Paediatrics posting. Final feedback submitted.', time: '2 days ago', type: 'info', unread: false },
+  ],
+  activity: [
+    { action: 'Hours Submitted', user: 'Dr Aisha Rahman', details: '3 hrs \u2014 Orthopaedics scheduled teaching', time: '10 min ago' },
+    { action: 'Student Assigned', user: 'Sarah Tan', details: 'Chloe Teo assigned to Prof Lee Siew Hua', time: '1 hr ago' },
+    { action: 'Feedback Received', user: 'Lim Wei Jie', details: 'End-of-posting survey \u2014 Score 4.5/5', time: '2 hrs ago' },
+    { action: 'Hours Approved', user: 'Bryan Lim', details: 'Approved 14 entries for March 2026', time: '3 hrs ago' },
+    { action: 'Batch Upload', user: 'Sarah Tan', details: '45 students imported from SIT FormSG', time: '5 hrs ago' },
+  ],
+  reportTypes: [
+    { id: 'appraisal', title: 'Faculty Appraisal', desc: 'Teaching performance by tutor' },
+    { id: 'billing', title: 'Tutor Billing', desc: 'Approved hours for compensation' },
+    { id: 'awards', title: 'Teaching Awards', desc: 'Top-rated tutors by feedback' },
+    { id: 'accreditation', title: 'Accreditation', desc: 'Programme compliance data' },
+    { id: 'quality', title: 'Quality Improvement', desc: 'Trends and improvement areas' },
+  ],
+};
+
+var ROLE_STATS = {
+  admin: [
+    { label: 'Active Students', value: '247', change: '+12 this month', up: true },
+    { label: 'Pending Approvals', value: '18', change: '3 flagged', up: false },
+    { label: 'Survey Completion', value: '81%', change: '+8% vs last sem', up: true },
+    { label: 'Reports Generated', value: '34', change: 'This semester', up: true },
+  ],
+  tutor: [
+    { label: 'My Teaching Hours', value: '48.5', change: '+6.5 this week', up: true },
+    { label: 'Pending Approval', value: '3', change: '1 flagged', up: false },
+    { label: 'My Avg Feedback', value: '4.3/5', change: '+0.2 vs last sem', up: true },
+    { label: 'Active Students', value: '12', change: 'Across 3 postings', up: true },
+  ],
+  head: [
+    { label: 'Total Teaching Hours', value: '1,247', change: '+156 this month', up: true },
+    { label: 'Data Accuracy', value: '94%', change: '+6% vs manual', up: true },
+    { label: 'Avg Feedback Score', value: '4.1/5', change: 'Across all disciplines', up: true },
+    { label: 'Active Tutors', value: '68', change: '4 disciplines', up: true },
+  ],
+};
+
+var currentRole = 'admin';
+var currentPage = 'dashboard';
+var charts = {};
+
+// ===== SVG ICONS (trusted static strings) =====
+var SVG_ARROW_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="18 15 12 9 6 15"/></svg>';
+var SVG_ARROW_DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="6 9 12 15 18 9"/></svg>';
+var SVG_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><polyline points="20 6 9 17 4 12"/></svg>';
+var SVG_ALERT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+var SVG_FILE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+var SVG_REPORT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="32" height="32"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>';
+
+// ===== NAVIGATION =====
+function navigate(page) {
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); n.removeAttribute('aria-current'); });
+  var navItem = document.querySelector('.nav-item[data-page="' + page + '"]');
+  if (navItem) { navItem.classList.add('active'); navItem.setAttribute('aria-current', 'page'); }
+  var titles = { dashboard: 'Dashboard', students: 'Students & Postings', 'teaching-hours': 'Teaching Hours', surveys: 'Survey Templates', feedback: 'Feedback Analytics', reports: 'Reports', notifications: 'Notifications' };
+  document.getElementById('page-title').textContent = titles[page] || page;
+  updateBreadcrumb();
+  if (page === 'feedback') renderFeedbackCharts();
+}
+
+function updateBreadcrumb() {
+  var crumbs = { admin: 'AY 2025/2026 Sem 2 \u2014 Allied Health', tutor: 'Dr Aisha Rahman \u2014 Orthopaedics & Paediatrics', head: 'All Disciplines \u2014 Medical Affairs Overview' };
+  document.getElementById('page-breadcrumb').textContent = crumbs[currentRole];
+}
+
+// ===== ROLE SWITCHING =====
+function switchRole(role) {
+  currentRole = role;
+  document.querySelectorAll('.role-btn').forEach(function(b) { b.classList.remove('active'); });
+  document.querySelector('.role-btn[data-role="' + role + '"]').classList.add('active');
+  var userData = { admin: { name: 'Sarah Tan', title: 'Programme Admin', color: 'linear-gradient(135deg, #4F46E5, #7C3AED)', initial: 'S' }, tutor: { name: 'Dr Aisha Rahman', title: 'Medical Tutor', color: 'linear-gradient(135deg, #0891B2, #06B6D4)', initial: 'A' }, head: { name: 'Bryan Lim', title: 'Head, Medical Affairs', color: 'linear-gradient(135deg, #059669, #10B981)', initial: 'B' } };
+  var u = userData[role];
+  var container = document.getElementById('topbar-user');
+  container.replaceChildren(
+    el('div', { className: 'topbar-user-avatar', style: { background: u.color }, text: u.initial }),
+    el('div', { className: 'topbar-user-info' }, [
+      el('div', { className: 'topbar-user-name', text: u.name }),
+      el('div', { className: 'topbar-user-role', text: u.title }),
+    ])
+  );
+  var hoursBadge = document.getElementById('hours-badge');
+  hoursBadge.textContent = role === 'tutor' ? '1' : role === 'admin' ? '3' : '18';
+  renderStats();
+  updateBreadcrumb();
+  renderDashboardCharts();
+  showToast('Switched to ' + u.name + ' (' + u.title + ')');
+}
+
+// ===== RENDER STATS =====
+function renderStats() {
+  var stats = ROLE_STATS[currentRole];
+  var grid = document.getElementById('stats-grid');
+  grid.replaceChildren();
+  stats.forEach(function(s) {
+    var arrow = el('span', { html: s.up ? SVG_ARROW_UP : SVG_ARROW_DOWN });
+    var card = el('div', { className: 'stat-card' }, [
+      el('div', { className: 'stat-label', text: s.label }),
+      el('div', { className: 'stat-value', text: s.value }),
+      el('div', { className: 'stat-change ' + (s.up ? 'up' : 'down') }, [arrow, document.createTextNode(' ' + s.change)])
+    ]);
+    grid.appendChild(card);
+  });
+}
+
+// ===== RENDER STUDENTS =====
+function renderStudents() {
+  var tbody = document.getElementById('students-table');
+  tbody.replaceChildren();
+  MOCK.students.forEach(function(s) {
+    var statusMap = { active: 'badge-active', onboarding: 'badge-onboarding', completed: 'badge-completed', pending: 'badge-pending' };
+    var tr = el('tr', null, [
+      el('td', null, [el('strong', { text: s.name }), el('div', { style: { fontSize: '12px', color: 'var(--text-muted)' }, text: s.institution })]),
+      el('td', { style: { fontFamily: 'monospace', fontSize: '13px' }, text: s.id }),
+      el('td', { text: s.discipline }), el('td', { text: s.dept }), el('td', { text: s.tutor }),
+      el('td', null, [el('span', { className: 'badge-status ' + (statusMap[s.status] || ''), text: s.status.charAt(0).toUpperCase() + s.status.slice(1) })]),
+      el('td', null, [el('button', { className: 'btn btn-sm btn-secondary', text: 'View' })])
+    ]);
+    tbody.appendChild(tr);
+  });
+}
+
+function filterStudents(query) {
+  var q = query.toLowerCase();
+  document.querySelectorAll('#students-table tr').forEach(function(row) {
+    row.style.display = row.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
+  });
+}
+
+// ===== RENDER PENDING HOURS =====
+function renderPendingHours() {
+  var tbody = document.getElementById('pending-hours-table');
+  tbody.replaceChildren();
+  MOCK.pendingHours.forEach(function(h) {
+    var cls = h.status === 'flagged' ? 'badge-flagged' : 'badge-pending';
+    var label = h.status === 'flagged' ? 'Flagged' : 'Pending';
+    var tr = el('tr', null, [
+      el('td', null, [el('strong', { text: h.tutor })]), el('td', { text: h.date }), el('td', { text: h.type }),
+      el('td', null, [el('strong', { text: String(h.hours) })]), el('td', { text: h.students }),
+      el('td', null, [el('span', { className: 'badge-status ' + cls, text: label })]),
+      el('td', null, [el('div', { style: { display: 'flex', gap: '6px' } }, [
+        el('button', { className: 'btn btn-sm btn-success', text: 'Approve', onclick: function() { showToast('Hours approved'); } }),
+        el('button', { className: 'btn btn-sm btn-secondary', text: 'Reject', onclick: function() { showToast('Hours rejected'); } })
+      ])])
+    ]);
+    tbody.appendChild(tr);
+  });
+}
+
+// ===== RENDER HISTORY HOURS =====
+function renderHistoryHours() {
+  var tbody = document.getElementById('history-hours-table');
+  tbody.replaceChildren();
+  MOCK.historyHours.forEach(function(h) {
+    var cls = h.status === 'approved' ? 'badge-active' : 'badge-flagged';
+    var tr = el('tr', null, [
+      el('td', { text: h.date }), el('td', { text: h.type }),
+      el('td', null, [el('strong', { text: String(h.hours) })]), el('td', { text: h.students }),
+      el('td', null, [el('span', { className: 'badge-status ' + cls, text: h.status.charAt(0).toUpperCase() + h.status.slice(1) })]),
+      el('td', { text: h.approvedBy })
+    ]);
+    tbody.appendChild(tr);
+  });
+}
+
+// ===== RENDER SURVEY TEMPLATES =====
+function renderSurveyTemplates() {
+  var container = document.getElementById('survey-templates');
+  container.replaceChildren();
+  MOCK.surveyTemplates.forEach(function(t) {
+    var progressColor = t.completion >= 80 ? 'var(--success)' : t.completion >= 60 ? 'var(--warning)' : 'var(--danger)';
+    var card = el('div', { className: 'card', style: { marginBottom: '12px' } }, [
+      el('div', { className: 'card-body', style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' } }, [
+        el('div', { style: { flex: '1', minWidth: '200px' } }, [
+          el('div', { style: { fontWeight: '600', marginBottom: '4px' }, text: t.name }),
+          el('div', { style: { fontSize: '13px', color: 'var(--text-secondary)' }, text: t.discipline + ' \u2014 ' + t.type + ' \u2014 ' + t.questions + ' questions' })
+        ]),
+        el('div', { style: { display: 'flex', alignItems: 'center', gap: '24px' } }, [
+          el('div', { style: { textAlign: 'center' } }, [
+            el('div', { style: { fontSize: '20px', fontWeight: '700' }, text: String(t.responses) }),
+            el('div', { style: { fontSize: '11px', color: 'var(--text-muted)' }, text: 'Responses' })
+          ]),
+          el('div', { style: { textAlign: 'center', minWidth: '80px' } }, [
+            el('div', { style: { fontSize: '20px', fontWeight: '700' }, text: t.completion + '%' }),
+            el('div', { style: { fontSize: '11px', color: 'var(--text-muted)' }, text: 'Completion' }),
+            el('div', { className: 'progress-bar', style: { marginTop: '4px', width: '80px' } }, [
+              el('div', { className: 'progress-fill', style: { width: t.completion + '%', background: progressColor } })
+            ])
+          ]),
+          el('div', { style: { display: 'flex', gap: '6px' } }, [
+            el('button', { className: 'btn btn-sm btn-secondary', text: 'Edit', onclick: function() { openModal('add-survey-modal'); } }),
+            el('button', { className: 'btn btn-sm btn-secondary', text: 'Duplicate' })
+          ])
+        ])
+      ])
+    ]);
+    container.appendChild(card);
+  });
+}
+
+// ===== RENDER FEEDBACK =====
+function renderFeedbackStats() {
+  var stats = [
+    { label: 'Total Responses', value: '330', change: '+45 this month', up: true },
+    { label: 'Avg Score', value: '4.1/5', change: '+0.3 vs last sem', up: true },
+    { label: 'Low Scores (<3)', value: '18', change: '5.5% of total', up: false },
+    { label: 'Completion Rate', value: '81%', change: '+8% with smart batching', up: true },
+  ];
+  var grid = document.getElementById('feedback-stats');
+  grid.replaceChildren();
+  stats.forEach(function(s) {
+    var arrow = el('span', { html: s.up ? SVG_ARROW_UP : SVG_ARROW_DOWN });
+    grid.appendChild(el('div', { className: 'stat-card' }, [
+      el('div', { className: 'stat-label', text: s.label }),
+      el('div', { className: 'stat-value', text: s.value }),
+      el('div', { className: 'stat-change ' + (s.up ? 'up' : 'down') }, [arrow, document.createTextNode(' ' + s.change)])
+    ]));
+  });
+}
+
+function renderFeedbackTable() {
+  var tbody = document.getElementById('feedback-table');
+  tbody.replaceChildren();
+  MOCK.feedbackEntries.forEach(function(f) {
+    var sentimentCls = { positive: 'badge-active', negative: 'badge-flagged', neutral: 'badge-pending' }[f.sentiment];
+    var scoreColor = f.score >= 4 ? 'var(--success)' : f.score >= 3 ? 'var(--warning)' : 'var(--danger)';
+    tbody.appendChild(el('tr', null, [
+      el('td', null, [el('strong', { text: f.student })]), el('td', { text: f.tutor }), el('td', { text: f.dept }),
+      el('td', null, [el('strong', { style: { color: scoreColor }, text: String(f.score) })]),
+      el('td', null, [el('span', { className: 'badge-status ' + sentimentCls, text: f.sentiment.charAt(0).toUpperCase() + f.sentiment.slice(1) })]),
+      el('td', { text: f.date })
+    ]));
+  });
+}
+
+// ===== RENDER NOTIFICATIONS =====
+function renderNotifications() {
+  var list = document.getElementById('notification-list');
+  list.replaceChildren();
+  MOCK.notifications.forEach(function(n) {
+    var iconSvg = n.type === 'success' ? SVG_CHECK : (n.type === 'warning' || n.type === 'danger') ? SVG_ALERT : SVG_FILE;
+    list.appendChild(el('li', { className: 'notification-item' + (n.unread ? ' unread' : '') }, [
+      el('div', { className: 'notification-icon ' + n.type, html: iconSvg }),
+      el('div', { className: 'notification-content' }, [
+        el('div', { className: 'notification-title', text: n.title }),
+        el('div', { className: 'notification-desc', text: n.desc }),
+        el('div', { className: 'notification-time', text: n.time })
+      ])
+    ]));
+  });
+}
+
+// ===== RENDER ACTIVITY =====
+function renderActivity() {
+  var tbody = document.getElementById('activity-table');
+  tbody.replaceChildren();
+  MOCK.activity.forEach(function(a) {
+    tbody.appendChild(el('tr', null, [
+      el('td', null, [el('strong', { text: a.action })]),
+      el('td', { text: a.user }),
+      el('td', { style: { color: 'var(--text-secondary)' }, text: a.details }),
+      el('td', { style: { whiteSpace: 'nowrap', color: 'var(--text-muted)' }, text: a.time })
+    ]));
+  });
+}
+
+// ===== RENDER REPORTS =====
+function renderReportOptions() {
+  var container = document.getElementById('report-options');
+  container.replaceChildren();
+  MOCK.reportTypes.forEach(function(r) {
+    var opt = el('div', { className: 'report-option', 'data-report': r.id, onclick: function() { selectReport(r.id, r.title); } }, [
+      el('div', { html: SVG_REPORT }),
+      el('div', { className: 'report-option-title', text: r.title }),
+      el('div', { className: 'report-option-desc', text: r.desc })
+    ]);
+    container.appendChild(opt);
+  });
+}
+
+function selectReport(id, title) {
+  document.querySelectorAll('.report-option').forEach(function(o) { o.classList.remove('selected'); });
+  document.querySelector('.report-option[data-report="' + id + '"]').classList.add('selected');
+  document.getElementById('report-config').style.display = 'block';
+  document.getElementById('report-config-title').textContent = 'Configure: ' + title;
+}
+
+// ===== RENDER STUDENT TAGS =====
+function renderStudentTags() {
+  var container = document.getElementById('student-tags');
+  container.replaceChildren();
+  ['Lim Wei Jie', 'Tan Mei Ling'].forEach(function(name) {
+    var tag = el('span', { className: 'badge-status badge-active', style: { cursor: 'pointer' } }, [
+      document.createTextNode(name + ' '),
+      el('span', { text: '\u00d7', onclick: function() { tag.remove(); } })
+    ]);
+    container.appendChild(tag);
+  });
+  container.appendChild(el('input', { type: 'text', placeholder: 'Type to add...', style: { border: 'none', outline: 'none', flex: '1', minWidth: '100px', fontSize: '14px', background: 'transparent' }, 'aria-label': 'Add student tag' }));
+}
+
+// ===== CHARTS =====
+function renderDashboardCharts() {
+  if (charts.hours) charts.hours.destroy();
+  if (charts.feedback) charts.feedback.destroy();
+  var months = ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
+  var hoursData = currentRole === 'tutor' ? [8, 12, 10, 14, 11, 6.5] : [180, 210, 195, 230, 220, 247];
+  charts.hours = new Chart(document.getElementById('chart-hours'), {
+    type: 'bar',
+    data: { labels: months, datasets: [
+      { label: currentRole === 'tutor' ? 'My Hours' : 'Total Hours', data: hoursData, backgroundColor: 'rgba(79,70,229,0.8)', borderRadius: 6, barPercentage: 0.6 },
+      { label: 'Approved', data: hoursData.map(function(h) { return Math.round(h * 0.85); }), backgroundColor: 'rgba(16,185,129,0.7)', borderRadius: 6, barPercentage: 0.6 }
+    ] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { usePointStyle: true, padding: 16, font: { family: 'Inter', size: 12 } } } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' } }, x: { grid: { display: false } } } }
+  });
+  var feedbackData = currentRole === 'head' ? { med: [72,75,78,80,82,85], ah: [68,70,73,78,81,85], nurs: [60,65,68,70,72,75] } : { med: [72,75,78,80,82,85], ah: [68,70,73,78,81,85] };
+  var datasets = [
+    { label: 'Medicine', data: feedbackData.med, borderColor: '#4F46E5', backgroundColor: 'rgba(79,70,229,0.1)', fill: true, tension: 0.3, pointRadius: 4 },
+    { label: 'Allied Health', data: feedbackData.ah, borderColor: '#10B981', backgroundColor: 'rgba(124,58,237,0.1)', fill: true, tension: 0.3, pointRadius: 4 },
+  ];
+  if (feedbackData.nurs) datasets.push({ label: 'Nursing', data: feedbackData.nurs, borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.1)', fill: true, tension: 0.3, pointRadius: 4 });
+  charts.feedback = new Chart(document.getElementById('chart-feedback'), {
+    type: 'line', data: { labels: months, datasets: datasets },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { usePointStyle: true, padding: 16, font: { family: 'Inter', size: 12 } } } }, scales: { y: { min: 50, max: 100, grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { callback: function(v) { return v + '%'; } } }, x: { grid: { display: false } } } }
+  });
+}
+
+function renderFeedbackCharts() {
+  if (charts.scores) charts.scores.destroy();
+  if (charts.deptFeedback) charts.deptFeedback.destroy();
+  charts.scores = new Chart(document.getElementById('chart-scores'), {
+    type: 'bar',
+    data: { labels: ['1.0','1.5','2.0','2.5','3.0','3.5','4.0','4.5','5.0'], datasets: [{ label: 'Responses', data: [3,5,10,15,35,52,88,72,50], backgroundColor: function(ctx) { var v = parseFloat(ctx.chart.data.labels[ctx.dataIndex]); return v < 3 ? 'rgba(239,68,68,0.7)' : v < 4 ? 'rgba(245,158,11,0.7)' : 'rgba(79,70,229,0.7)'; }, borderRadius: 4, barPercentage: 0.7 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' } }, x: { grid: { display: false } } } }
+  });
+  charts.deptFeedback = new Chart(document.getElementById('chart-dept-feedback'), {
+    type: 'bar',
+    data: { labels: ['Orthopaedics','Gen Medicine','Paediatrics','Physio','OT'], datasets: [
+      { label: 'Avg Score', data: [4.3,3.8,4.5,3.9,4.2], backgroundColor: 'rgba(79,70,229,0.8)', borderRadius: 4, barPercentage: 0.5 },
+      { label: 'Completion %', data: [85,72,91,78,88], backgroundColor: 'rgba(124,58,237,0.6)', borderRadius: 4, barPercentage: 0.5 },
+    ] },
+    options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { position: 'top', labels: { usePointStyle: true, padding: 16, font: { family: 'Inter', size: 12 } } } }, scales: { x: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' } }, y: { grid: { display: false } } } }
+  });
+}
+
+// ===== HOURS TABS =====
+document.querySelectorAll('#hours-tabs .tab').forEach(function(tab) {
+  tab.addEventListener('click', function() {
+    var t = tab.getAttribute('data-tab');
+    document.querySelectorAll('#hours-tabs .tab').forEach(function(x) { x.classList.remove('active'); });
+    tab.classList.add('active');
+    document.querySelectorAll('.hours-panel').forEach(function(p) { p.style.display = 'none'; });
+    document.getElementById('hours-' + t).style.display = 'block';
+  });
+});
+
+// ===== MODAL =====
+function openModal(id) { document.getElementById(id).classList.add('show'); document.body.style.overflow = 'hidden'; }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); document.body.style.overflow = ''; }
+document.querySelectorAll('[data-close]').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    closeModal(btn.getAttribute('data-close'));
+    var toast = btn.getAttribute('data-toast');
+    if (toast) showToast(toast);
+  });
+});
+document.querySelectorAll('.modal-overlay').forEach(function(overlay) {
+  overlay.addEventListener('click', function(e) { if (e.target === overlay) closeModal(overlay.id); });
+});
+
+// ===== TOAST =====
+function showToast(message) {
+  var toast = document.getElementById('toast');
+  document.getElementById('toast-message').textContent = message;
+  toast.classList.add('show');
+  setTimeout(function() { toast.classList.remove('show'); }, 4000);
+}
+
+// ===== EVENT BINDINGS =====
+document.getElementById('student-search').addEventListener('input', function(e) { filterStudents(e.target.value); });
+document.getElementById('btn-batch-upload').addEventListener('click', function() { showToast('Batch upload simulation: 45 students imported successfully'); });
+document.getElementById('btn-add-student').addEventListener('click', function() { openModal('add-student-modal'); });
+document.getElementById('btn-new-template').addEventListener('click', function() { openModal('add-survey-modal'); });
+document.getElementById('btn-submit-hours').addEventListener('click', function() { showToast('Teaching hours submitted for approval'); });
+document.getElementById('btn-generate-report').addEventListener('click', function() {
+  showToast('Report generated \u2014 downloading PDF...');
+  document.querySelectorAll('.report-option').forEach(function(o) { o.classList.remove('selected'); });
+  document.getElementById('report-config').style.display = 'none';
+});
+document.getElementById('btn-mark-read').addEventListener('click', function() { showToast('All notifications marked as read'); });
+
+// ===== KEYBOARD NAV =====
+document.querySelectorAll('.nav-item').forEach(function(item) {
+  item.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); item.click(); } });
+});
+
+// ===== INIT =====
+renderStats();
+renderStudents();
+renderPendingHours();
+renderHistoryHours();
+renderSurveyTemplates();
+renderFeedbackStats();
+renderFeedbackTable();
+renderNotifications();
+renderActivity();
+renderReportOptions();
+renderStudentTags();
+renderDashboardCharts();
+</script>
+</body>
+</html>
